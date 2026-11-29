@@ -1,0 +1,10 @@
+# Default gitleaks rules plus repo-specific ones. Run: gitleaks git --redact
+[extend]
+useDefault = true
+
+# Real bank exports must never be committed (docs/samples/README.md) — any file
+# under docs/samples/private/ anywhere in history is a finding.
+[[rules]]
+id = "private-bank-export"
+description = "Real bank export committed from docs/samples/private/"
+path = '''(^|/)docs/samples/private/'''

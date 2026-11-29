@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+/*
+ * Tailwind v4 design tokens. These point at plain CSS custom properties
+ * (defined in :root / [data-theme=...] below) via var(...) indirection, so
+ * switching the data-theme attribute re-resolves them live — no rebuild,
+ * no JS re-render needed for color changes.
+ */
+@theme {
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-health: var(--health);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-disabled: var(--text-disabled);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --radius-glass: 22px;
+  --radius-glass-sm: 13px;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Semantic colors: same hue in every theme (income/expense/budget meaning
+ * must never come from a theme's decorative accent).
+ */
+:root {
+  /* Phone shell (F7 block I): the edge the bottom-nav pill rests on and the page scroll area ends at — the home
+     indicator area below it shows only the background. 0.75rem where there's no inset (Safari tab, desktop). */
+  --shell-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+  /* No theme here is ever light — all four (ink-violet/midnight/amber/ember)
+     sit on dark video/gradient backgrounds. Tells the UA not to apply its
+     own light-page heuristics (native form control/scrollbar theming). */
+  color-scheme: dark;
+
+  --positive: #34d399;
+  /* Lightened from DESIGN.md's original #fb7185 (colorize pass): that value
+     read fine as a badge icon/fill, but as bare body text (form errors in
+     app/prihlasenie/page.tsx) it measured 3.66:1 on glass / 4.69:1 on
+     strong — body text needs 4.5:1 everywhere, not just on the darkest
+     level a given usage happens to sit on. This lighter value measures
+     4.75/6.08/8.99:1 on glass/strong/solid and stays well clear of every
+     accent (deltaE76 ≥42 from amber/ember/warning). */
+  --negative: #ff95a8;
+  --warning: #fbbf24;
+  /* F8 "Zdravie" layer — fixed across themes, same value as HEALTH_LAYER_COLOR (lib/calendar/colors.ts). As badge
+     text on glass-solid: 6.21:1 over the glass ceiling, 6.07:1 over the worst-case page (29. 11. 2026). */
+  --health: #12a594;
+
+  /*
+   * Glass levels — dark-tinted, flat, borderless fill (step 29 measurement;
+   * flat-vs-glossy decision + the ~10% extra transparency below: see
+   * vault/wiki/log.md and kod/docs/plans/faza0-1-setup-design-system.md).
+   * White-tinted glass let text drop below AA over bright video frames
+   * (measured worst case: ink-violet-720-v1.mp4's brightest post-blur spot,
+   * rgb(216,224,241)). These alphas were chosen by compositing that spot
+   * through the --scrim-opacity overlay below, then through each level's
+   * dark fill, and checking WCAG contrast for the --text-* scale against
+   * the result.
+   *
+   * Lowering every alpha ~10% (flat-glass decision) dropped --text-muted
+   * on "subtle" specifically to 4.35:1 — just under the 4.5:1 AA-body
+   * floor (every other level/text-tier combination still cleared it with
+   * real margin, 4.6-7.6:1). Rather than re-darken the fill — which would
+   * have undercut the point of the 10% — raised --scrim-opacity 0.40 ->
+   * 0.45 instead: re-verified against a real rendered screenshot (pixel
+   * sample, not just this math), "subtle" muted now measures 4.66:1.
+   */
+  --glass-subtle-bg: rgba(10, 10, 16, 0.45);
+  --glass-bg: rgba(10, 10, 16, 0.52);
+  --glass-strong-bg: rgba(10, 10, 16, 0.63);
+  --glass-solid-bg: rgba(10, 10, 16, 0.85);
+  --glass-blur: 22px;
+  --glass-strong-blur: 36px;
+  --glass-saturate: 128%;
+
+  /* The glass floor for the built-in video (F7 block A): BUILT_IN_SCRIM_PCT in lib/theme/glass-floor.ts, measured
+     over every frame — its brightest blurred spot is pure white, so 75 %. Was 0.45 (the comment above records how
+     that was chosen against a softer measurement). A custom background sets its own value (CustomBackgroundLayer). */
+  --scrim-opacity: 0.75;
+
+  /*
+   * Text-opacity scale (step 29/31): replaces ad-hoc white/NN values so
+   * every component reads from one place. All measured AA (see above)
+   * except text-disabled, which WCAG doesn't require to meet contrast.
+   */
+  --text-primary: rgba(255, 255, 255, 1);
+  --text-secondary: rgba(255, 255, 255, 0.82);
+  --text-muted: rgba(255, 255, 255, 0.62);
+  --text-disabled: rgba(255, 255, 255, 0.4);
+
+  /*
+   * Text color for content sitting directly on a solid --accent fill
+   * (GlassButton primary, the active GlassTabsTrigger, …) — NOT the same
+   * as --text-primary. White-on-accent measured below AA for 3 of the 4
+   * themes (midnight 1.77:1, amber 2.80:1, ember 4.01:1, only ink-violet
+   * came close at 4.35:1); dark text clears AA body (≥4.5:1) against every
+   * theme's accent (4.54–11.13:1), so one dark value works everywhere
+   * instead of a per-theme light/dark flip.
+   */
+  --accent-foreground: #0a0a10;
+}
+
+/* ink-violet (default) — bound to the supplied ink-violet-720-v1.mp4 */
+:root,
+[data-theme="ink-violet"] {
+  --accent: #7c5cff;
+  /* Secondary accent / contrast point against violet — decorative only,
+     never used to mean positive/negative (see --positive/--negative above). */
+  --accent-contrast: #c6f432;
+  --chart-1: var(--accent);
+  --chart-2: var(--accent-contrast);
+  --chart-3: var(--positive);
+  --chart-4: var(--negative);
+  --chart-5: var(--warning);
+  --chart-6: #94a3b8;
+  --focus-ring: var(--accent);
+}
+
+[data-theme="midnight"] {
+  --accent: #38d4f0;
+  --accent-contrast: #6c7cff;
+  --chart-1: var(--accent);
+  --chart-2: var(--accent-contrast);
+  --chart-3: var(--positive);
+  --chart-4: var(--negative);
+  --chart-5: var(--warning);
+  --chart-6: #94a3b8;
+  --focus-ring: var(--accent);
+}
+
+[data-theme="amber"] {
+  /* Moved off DESIGN.md's original #f59e0b (deltaE76 16.8 from --warning
+     #fbbf24 — a visible collision the critique flagged) to a redder orange,
+     deltaE76 42.6 from --warning. Semantic colors stay identical across
+     themes per that decision; only the theme's own accent moved. */
+  --accent: #f97316;
+  /* Muted sand/cream, not another warm/yellow hue — deltaE76 59.3 from
+     --warning (a yellow would sit too close), 70.0 from --accent itself
+     (reads as a real second color, not a near-duplicate). */
+  --accent-contrast: #d9c9a8;
+  --chart-1: var(--accent);
+  --chart-2: var(--accent-contrast);
+  --chart-3: var(--positive);
+  --chart-4: var(--negative);
+  --chart-5: var(--warning);
+  --chart-6: #94a3b8;
+  --focus-ring: var(--accent);
+}
+
+[data-theme="ember"] {
+  --accent: #b44cf0;
+  /* Moved off DESIGN.md's original #ff5c7a (deltaE76 10.2 from the then
+     --negative #fb7185 — both hot coral-pinks, the collision the critique
+     flagged) to a soft lilac, deltaE76 42.4 from the current --negative
+     (#ff95a8, itself lightened in the same colorize pass — see its
+     comment above). Decorative warm highlight only — not a semantic
+     "success" color. */
+  --accent-contrast: #d8b4fe;
+  --chart-1: var(--accent);
+  --chart-2: var(--accent-contrast);
+  --chart-3: var(--positive);
+  --chart-4: var(--negative);
+  --chart-5: var(--warning);
+  --chart-6: #94a3b8;
+  --focus-ring: var(--accent);
+}
+
+/* prefers-reduced-transparency: fall back glass levels to a near-opaque surface. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-subtle-bg: var(--glass-solid-bg);
+    --glass-bg: var(--glass-solid-bg);
+    --glass-strong-bg: var(--glass-solid-bg);
+    --glass-blur: 0px;
+    --glass-strong-blur: 0px;
+    --glass-saturate: 100%;
+  }
+}
+
+/* Flat glass has no edge/border to brighten for this preference (the
+   Light Edge Rule's gradient edge was removed — see lib/glass.ts); the
+   equivalent accommodation here is a more opaque fill, since that's the
+   only thing separating a surface from its background now. */
+@media (prefers-contrast: more) {
+  :root {
+    --glass-subtle-bg: rgba(10, 10, 16, 0.6);
+    --glass-bg: rgba(10, 10, 16, 0.68);
+    --glass-strong-bg: rgba(10, 10, 16, 0.78);
+    --glass-solid-bg: rgba(10, 10, 16, 0.94);
+  }
+}
+
+/* Nothing of their own behind the fixed background layers (root layout): on an iPhone the status bar and the
+   home-indicator area must show only the video/photo (F7 block I). */
+html,
+body {
+  background-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  /* Explicit default: without this, anything that forgets its own text
+     color (GlassCard children, GlassPanel's demo levels, …) inherits the
+     browser's initial black — invisible on glass-solid, barely visible
+     anywhere else. See the critique note in vault/wiki/log.md. */
+  color: var(--text-primary);
+}
+
+/* touch-target (F7 block A): on touch screens a control's hit area grows to at least 44×44 px around it — an
+   invisible ::after, so nothing looks different and mouse users get exactly what they see. Insets in % of the
+   control's own box (it becomes the containing block); min(0px, …) never shrinks a control that's already big. */
+@utility touch-target {
+  @media (pointer: coarse) {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - 44px) / 2));
+      inset-inline: min(0px, calc((100% - 44px) / 2));
+    }
+  }
+}
+
+/* In the base layer, not unlayered: unlayered CSS beats every Tailwind
+   utility layer, so `focus-visible:outline-none` on components that draw
+   their own ring never applied and they showed outline + ring stacked
+   (F5 audit/critique). Elements without their own ring keep this one. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Themed text selection, same --accent/--accent-foreground pairing as
+   GlassButton's primary variant — so it stays legible on every theme
+   instead of falling back to the browser's default selection color. */
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
